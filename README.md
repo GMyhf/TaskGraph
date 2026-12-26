@@ -1,10 +1,12 @@
 # TaskGraph · 课程任务排程器
 
-版本 v1.1.0 · 文档更新于 20261226_185415（北京时间）
+版本 v1.1.0 · 文档更新于 20261226_214728（北京时间）
 
 用依赖图安排一份课程作业。先看哪些任务拖延会推迟理论完成时间，再按个人可用分钟生成每日清单。全部计算在本机完成。
 
-![课程任务依赖图](docs/screenshots/chrome_graph_20261226_184944.png)
+![课程任务依赖图](https://raw.githubusercontent.com/ancient-wizard/TaskGraph/refs/heads/main/docs/screenshots/chrome_graph_20261226_184944.png)
+
+[查看课程任务依赖图原图](docs/screenshots/chrome_graph_20261226_184944.png)
 
 ## 本地运行
 
@@ -24,7 +26,9 @@ python -B -m http.server 8000 --bind 127.0.0.1
 4. 将 C 调至 240 分钟，理论不变，两支都关键。调至 300 分钟后理论 13 小时，单人 9 天。点击时间参数查看各任务最早与最迟时刻（相对项目开始）。
 5. 每日计划显示当天从左至右的时间分配，可导出 CSV。JSON 保留项目输入并支持重新计算。回放依赖图时查看就绪队列和入度。导入 cycle.json 会显示 A → B → C → A，解除 A 的前置 C 即可继续。
 
-![每日计划](docs/screenshots/chrome_days_20261226_184944.png)
+![每日计划](https://raw.githubusercontent.com/ancient-wizard/TaskGraph/refs/heads/main/docs/screenshots/chrome_days_20261226_184944.png)
+
+[查看每日计划原图](docs/screenshots/chrome_days_20261226_184944.png)
 
 ## 工作区导航与异常处理
 
