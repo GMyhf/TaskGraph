@@ -1,24 +1,61 @@
-<!doctype html><meta charset="utf-8"><title>TaskGraph 渲染实验</title>
-<link rel="stylesheet" href="../src/styles/main.css">
-<main><h2>依赖图渲染实验</h2><p>测量构建标记、替换 DOM 和强制布局的时间，不含屏幕合成。超过 100 个节点测量简化任务表。</p>
-<pre id="result">运行中</pre><div id="target"></div></main>
-<script type="module">
-import {generate} from './data.js'
-import {solve} from '../src/core/scheduler.js'
-import {diagram} from '../src/ui/draw.js'
-const target=document.querySelector('#target'), results=[]
-for(const n of [10,50,100,500,1000]){
-  const p=generate(n,20261217,'稀疏'),r=solve(p),raw=[]
-  for(let i=-5;i<20;i++){
-    const start=performance.now()
-    target.innerHTML=n<=100?diagram(r,-1).html:'<table>'+p.tasks.map(t=>'<tr><td>'+t.name+'</td><td>'+t.dependencies.join(',')+'</td></tr>').join('')+'</table>'
-    target.getBoundingClientRect()
-    if(i>=0) raw.push(performance.now()-start)
-  }
-  const sorted=raw.toSorted((a,b)=>a-b)
-  results.push({n,median:(sorted[9]+sorted[10])/2,p95:sorted[18],raw})
-  target.replaceChildren()
-  await new Promise(resolve=>requestAnimationFrame(resolve))
-}
-document.querySelector('#result').textContent=JSON.stringify(results,null,2)
-</script>
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <title>TaskGraph 实页性能测量</title>
+  <h1>实页交互与布局</h1>
+  <p>独立临时工作区，计入同步布局，不含等待输入、文件选择和屏幕合成。请保持窗口可见。</p>
+  <pre id="result">准备中</pre>
+  <iframe title="实测工作区" width="1440" height="1040" src="../?benchmark"></iframe>
+  <script type="module">
+    import { generate } from './data.js'
+    const frame = document.querySelector('iframe'),
+      result = document.querySelector('#result')
+    const app = frame.contentWindow
+    const deadline = performance.now() + 15000
+    while (!app.measureProject) {
+      if (performance.now() > deadline) throw Error('工作区初始化超时')
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+    const doc = frame.contentDocument,
+      find = (s) => doc.querySelector(s),
+      click = (s) => find(s).click()
+    const results = [],
+      seed = 20261217
+    for (const kind of ['串行', '并行', '稀疏', '较密'])
+      for (const n of [10, 50, 100, 500, 1000, 2000]) {
+        const text = JSON.stringify(generate(n, seed, kind)),
+          raw = []
+        result.textContent = kind + ' · ' + n
+        for (let i = -5; i < 20; i++) {
+          const row = {}
+          function time(label, fn) {
+            const t = performance.now()
+            fn()
+            doc.body.getBoundingClientRect()
+            row[label] = performance.now() - t
+          }
+          time('导入', () => app.measureProject(text))
+          time('搜索', () => {
+            find('#query').value = '任务1'
+            app.measureSearch()
+          })
+          time('编辑', () => click('#tasks button'))
+          click('#cancel')
+          time('每日计划', () => click('[data-view=days]'))
+          time('依赖图', () => click('[data-view=graph]'))
+          click('[data-view=demo]')
+          time('单步', () => click('#step'))
+          if (i >= 0) raw.push(row)
+          await new Promise((resolve) => setTimeout(resolve, 0))
+        }
+        const stats = {}
+        for (const key of Object.keys(raw[0])) {
+          const values = raw.map((x) => x[key]).sort((a, b) => a - b)
+          stats[key] = [(values[9] + values[10]) / 2, values[18]]
+        }
+        results.push({ kind, n, stats, raw })
+      }
+    result.textContent = JSON.stringify({ seed, browser: navigator.userAgent, results })
+    result.dataset.done = 'true'
+  </script>
+</html>

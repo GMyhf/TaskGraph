@@ -1,1 +1,20 @@
-{"name":"taskgraph","private":true,"version":"1.0.0","type":"module","scripts":{"test":"node --test","verify":"node scripts/verify.js","bench":"node scripts/benchmark.js"}}
+{
+  "name": "taskgraph",
+  "private": true,
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "verify": "node scripts/verify.js",
+    "bench": "node scripts/benchmark.js",
+    "benchmark": "node scripts/benchmark.js",
+    "test:browser": "node scripts/browser-check.cjs",
+    "lint": "eslint src tests scripts",
+    "format:check": "prettier --check src tests scripts"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "prettier": "3.5.3",
+    "eslint": "9.24.0"
+  }
+}
